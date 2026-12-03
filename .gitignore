@@ -1,0 +1,7 @@
+bin/
+obj/
+*.user
+.vs/
+*.dll
+*.pdb
+!GCU2SingleRace.dll
