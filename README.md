@@ -28,7 +28,7 @@ A BepInEx 6 (IL2CPP) plugin for **Gear.Club Unlimited 2** that adds a **Single R
 ## Install
 
 1. Install BepInEx 6 IL2CPP into the game folder and run the game once so `BepInEx/interop` is generated.
-2. Copy `GCU2SingleRace.dll` (or `GCU2OnePlayer.dll` for older builds) into `BepInEx/plugins/`.
+2. Copy `GCU2SingleRace.dll` into `BepInEx/plugins/`.
 3. Optional: put your button artwork at `BepInEx/plugins/GCU2OnePlayer_SingleRace.jpg` (2192×374 recommended).
 4. Start the game, press **SINGLE RACE** in the main menu.
 
