@@ -14,7 +14,7 @@ using UnityEngine.UI;
 
 namespace GCU2OnePlayer
 {
-    [BepInPlugin("gcu2.singlerace", "GCU2 Single Race", "1.0.0")]
+    [BepInPlugin("gcu2.singlerace", "GCU2 Single Race", "1.0.4")]
     public class Plugin : BasePlugin
     {
         internal static BepInEx.Logging.ManualLogSource Logger;
@@ -1230,7 +1230,7 @@ namespace GCU2OnePlayer
     [HarmonyPatch(typeof(GameManager), "PushGameMode")]
     internal static class PushGameModePatch
     {
-        private static int AiCount => SingleRaceSettings.OpponentCount;
+        private static int AiCount { get { return SingleRaceSettings.OpponentCount; } }
         private const float AiSetupRatio = 0.5f;
 
         internal static RaceData.RaceModeData InjectedRace;
@@ -1256,6 +1256,8 @@ namespace GCU2OnePlayer
 
                 var racers = data.PredefinedRacers;
                 Plugin.Logger.LogInfo("PushGameMode: race data, predefined racers = " + (racers != null ? racers.Count.ToString() : "null"));
+
+
                 if (racers == null || racers.Count != 1)
                 {
                     return;
@@ -1634,13 +1636,25 @@ namespace GCU2OnePlayer
             }
 
             int added = 0;
-            for (int i = 1; i < generated.Length; i++)
+            for (int i = 0; i < generated.Length; i++)
             {
-                if (generated[i] != null)
+                var candidate = generated[i];
+                if (candidate == null)
                 {
-                    racers.Add(generated[i]);
-                    added++;
+                    continue;
                 }
+
+                var playerLike = candidate.TryCast<RaceData.PlayerRacerData>();
+                if (playerLike != null)
+                {
+                    Plugin.Logger.LogWarning("generator returned player-like racer at " + i + " (" + candidate.GetType().Name + "); skipped");
+                    continue;
+                }
+
+                var generatedOpponent = candidate.TryCast<Eden.GCU2.GCU2OpponentRacerData>();
+                Plugin.Logger.LogInfo("generated racer " + i + ": " + (generatedOpponent != null ? "Opponent" : candidate.GetType().Name));
+                racers.Add(candidate);
+                added++;
             }
             return added;
         }
